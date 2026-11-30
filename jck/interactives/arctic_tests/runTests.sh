@@ -251,6 +251,14 @@ echo "arctic.player.backend.sc.pixel.edge.patch.maxShift = 8" >> player.properti
 
 echo "arctic.player.backend.sc.pixel.edge.maxUnexcused = 30" >> player.properties
 
+# Add "edge" to the pixel checks sequence (after "confidence", matching its run priority) if not already present
+EDGE_CHECK_SED='/^arctic\.player\.backend\.sc\.pixel\.checks/{/(=|,)[[:space:]]*edge[[:space:]]*(,|$)/!s/confidence[[:space:]]*,/confidence, edge,/;}'
+if [ $OSNAME = "mac" ]; then
+  sed -i '' -E "$EDGE_CHECK_SED" player.properties
+else
+  sed -i -E "$EDGE_CHECK_SED" player.properties
+fi
+
 echo "Player properties line is $PPROP_LINE"
 if [ $OSNAME = "mac" ]; then
   sed -i '' "$PPROP_LINE" player.properties
