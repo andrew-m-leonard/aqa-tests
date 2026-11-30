@@ -216,41 +216,39 @@ mv arctic-0.8.1.jar ${LIB_DIR}/arctic.jar
 cp $JENKINS_HOME_DIR/jck_run/arctic/$OSNAME/player.properties .
 
 echo "TEMP: Adding new edge tolerance setting to player.properties"
-cat >> player.properties <<EOF
-############### NEW ################
-arctic.common.backend.nativeCaptureTool.linux = gnome-screenshot
+echo "############### NEW ################" >> player.properties
+echo "arctic.common.backend.nativeCaptureTool.linux = gnome-screenshot" >> player.properties
 
-arctic.player.backend.sc.pixel.background.enabled = true
+echo "arctic.player.backend.sc.pixel.background.enabled = true" >> player.properties
 
-arctic.player.backend.sc.pixel.background.tolerance = 2
+echo "arctic.player.backend.sc.pixel.background.tolerance = 2" >> player.properties
 
-arctic.player.backend.sc.pixel.background.margin = 2
+echo "arctic.player.backend.sc.pixel.background.margin = 2" >> player.properties
 
-arctic.player.backend.sc.pixel.background.shadow.darkness = 0.6
+echo "arctic.player.backend.sc.pixel.background.shadow.darkness = 0.6" >> player.properties
 
-arctic.player.backend.sc.pixel.background.shadow.tolerance = 3
+echo "arctic.player.backend.sc.pixel.background.shadow.tolerance = 3" >> player.properties
 
-arctic.player.backend.sc.pixel.background.boundary.top = 30
-arctic.player.backend.sc.pixel.background.boundary.bottom = 20
-arctic.player.backend.sc.pixel.background.boundary.left = 20
-arctic.player.backend.sc.pixel.background.boundary.right = 20
+echo "arctic.player.backend.sc.pixel.background.boundary.top = 30" >> player.properties
+echo "arctic.player.backend.sc.pixel.background.boundary.bottom = 20" >> player.properties
+echo "arctic.player.backend.sc.pixel.background.boundary.left = 20" >> player.properties
+echo "arctic.player.backend.sc.pixel.background.boundary.right = 20" >> player.properties
 
-arctic.player.backend.sc.pixel.edge.gradient = 24
+echo "arctic.player.backend.sc.pixel.edge.gradient = 24" >> player.properties
 
-arctic.player.backend.sc.pixel.edge.radius = 1
+echo "arctic.player.backend.sc.pixel.edge.radius = 1" >> player.properties
 
-arctic.player.backend.sc.pixel.edge.maxExcused = 0.10
+echo "arctic.player.backend.sc.pixel.edge.maxExcused = 0.10" >> player.properties
 
-arctic.player.backend.sc.pixel.align.vertical.enabled = true
+echo "arctic.player.backend.sc.pixel.align.vertical.enabled = true" >> player.properties
 
-arctic.player.backend.sc.pixel.align.vertical.maxShift = 8
+echo "arctic.player.backend.sc.pixel.align.vertical.maxShift = 8" >> player.properties
 
-arctic.player.backend.sc.pixel.edge.blend.overshoot = 1.0
+echo "arctic.player.backend.sc.pixel.edge.blend.overshoot = 1.0" >> player.properties
 
-arctic.player.backend.sc.pixel.edge.patch.maxShift = 8
+echo "arctic.player.backend.sc.pixel.edge.patch.maxShift = 8" >> player.properties
 
-arctic.player.backend.sc.pixel.edge.maxUnexcused = 30
-EOF
+echo "arctic.player.backend.sc.pixel.edge.maxUnexcused = 30" >> player.properties
 
 echo "Player properties line is $PPROP_LINE"
 if [ $OSNAME = "mac" ]; then
