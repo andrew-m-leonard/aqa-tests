@@ -206,12 +206,97 @@ elif [ $SPEC = "linux_390-64" ]; then
 elif [ $SPEC = "win_aarch64" ]; then
 	wget -q https://ci.adoptium.net/job/Build_Arctic_aarch64_windows/lastSuccessfulBuild/artifact/upload/arctic-0.8.1.jar
 else
-    wget -q https://ci.adoptium.net/job/Build_Arctic/lastSuccessfulBuild/artifact/upload/arctic-0.8.1.jar
+    #wget -q https://ci.adoptium.net/job/Build_Arctic/lastSuccessfulBuild/artifact/upload/arctic-0.8.1.jar
+    echo "Getting https://ci.adoptium.net/job/UploadFile/145/artifact/upload/arctic-0.8.1.jar"
+    wget https://ci.adoptium.net/job/UploadFile/145/artifact/upload/arctic-0.8.1.jar
 fi
 
 mv arctic-0.8.1.jar ${LIB_DIR}/arctic.jar
 
 cp $JENKINS_HOME_DIR/jck_run/arctic/$OSNAME/player.properties .
+
+echo "TEMP: Adding new edge tolerance setting to player.properties"
+cat >> player.properties <<EOF
+############### NEW ################
+# Ignore the pixels that were workbench background in the recorded image. The mask is created on the fly from the
+# recorded image and the workbench color stored with the recording, so it follows the shape of the test window. This
+# makes the comparison immune to accidental windows or applications that show up behind the test.
+# Enable it only if the test window is opaque. Content that was drawn in the workbench color is ignored as well.
+arctic.player.backend.sc.pixel.background.enabled = true
+
+# How much each RGB component of a recorded pixel can deviate from the workbench color to be considered background.
+arctic.player.backend.sc.pixel.background.tolerance = 2
+
+# Extra pixels around the background that are also ignored. These are the pixels that move when the window is shifted
+# by a pixel, or has its corners rounded differently, and the ones blended with whatever is behind the window. Set it
+# to at least the value of edge.radius when the edge check is used.
+arctic.player.backend.sc.pixel.background.margin = 2
+
+# Also ignore the drop shadows that windows cast over the workbench. A shadow is the workbench color made darker, so it
+# is not recognised as background by the settings above. This is how much darker it can be, as a fraction (0 to 1) of
+# the workbench color: 0.6 accepts colors from 40 to 100 percent of it. Only shadow pixels that touch the background,
+# directly or through other shadow pixels, are ignored, so dark areas of the window itself are still checked. 0
+# disables it. Optional, defaults to 0.
+arctic.player.backend.sc.pixel.background.shadow.darkness = 0.6
+
+# How much each RGB component of a pixel can deviate from the darkened workbench color to be considered shadow.
+# Optional, defaults to 3.
+arctic.player.backend.sc.pixel.background.shadow.tolerance = 3
+
+# Pixels along each border of the image that are ignored, independently for each side, when background.enabled is true.
+# Use them for the part of the workbench window that is not workbench color, such as the rounded corners of a Mac
+# window, where the desktop shows through. They do not depend on the colors of the recorded image. 0 ignores nothing.
+arctic.player.backend.sc.pixel.background.boundary.top = 30
+arctic.player.backend.sc.pixel.background.boundary.bottom = 20
+arctic.player.backend.sc.pixel.background.boundary.left = 20
+arctic.player.backend.sc.pixel.background.boundary.right = 20
+
+# Settings for the edge pixel check. To enable it, add `edge` to arctic.player.backend.sc.pixel.checks (for example
+# after `confidence`). The check tolerates failing pixels that are close to an edge (text, borders) as long as the
+# color of each image can be found nearby in the other image. Failures in flat areas are never tolerated. It uses
+# arctic.player.backend.sc.pixel.fuzzy.tolerance to decide whether two colors are the same.
+# Minimum difference in any RGB component between two neighbour pixels to consider the area an edge.
+arctic.player.backend.sc.pixel.edge.gradient = 24
+
+# How many pixels around a failure we look for edges and matching colors. This is how far text or borders can move.
+arctic.player.backend.sc.pixel.edge.radius = 1
+
+# Maximum ratio (0 to 1) of the image that can be tolerated by the edge check. Above this, the check fails.
+arctic.player.backend.sc.pixel.edge.maxExcused = 0.10
+
+# Some systems place the test window a few pixels higher or lower than it was when the test was recorded, which makes
+# every pixel below the window top differ. When enabled, the image captured during playback is moved vertically to line
+# up with the recorded one before the pixel checks run, and the review shows the moved image. The shift is found by
+# matching the horizontal edges of the recorded image, outside of the shades, in the playback image, trying shifts from
+# 0 outwards. It is only used if it is clearly better than not shifting. The hash check always uses the original image.
+arctic.player.backend.sc.pixel.align.vertical.enabled = true
+
+# Maximum number of pixels, up or down, the image can be moved. 0 does not move it.
+arctic.player.backend.sc.pixel.align.vertical.maxShift = 8
+
+# A failing pixel near an edge is also tolerated if its color is a blend of two colors found around it in the other
+# image, which is what anti-aliasing produces. The blend can go this far past either of the two colors, as a fraction
+# of the distance between them. This covers outlines that are drawn crisper or darker, such as a window corner that is
+# rounded differently. 0 only accepts colors between the two. Optional, defaults to 0.
+arctic.player.backend.sc.pixel.edge.blend.overshoot = 1.0
+
+# Failures that the rules above did not tolerate are grouped when they are within this many pixels of each other. Each
+# group is moved by the smallest offset that explains most of its pixels, and its pixels are tolerated if the edge rules
+# accept them at that offset, in both directions. This covers a part of a window, such as a title bar, that the
+# platform draws further away than when it was recorded. The rules add edge.radius to the offset, so the reach is this
+# value plus the radius. Vertical alignment, if enabled, has already moved the whole image, so this only needs to cover
+# what is left. Changed or missing content has no offset that explains it, and fails unless edge.maxUnexcused covers
+# it. 0 disables it. Optional, defaults to 0.
+# Example: 8
+arctic.player.backend.sc.pixel.edge.patch.maxShift = 8
+
+# How many failing pixels can be left after everything else, for example single pixels at a window corner that is
+# drawn differently. A moved group is only tolerated if the pixels it cannot explain fit in what is left of this
+# budget. Optional, defaults to 0.
+# Example: 30
+arctic.player.backend.sc.pixel.edge.maxUnexcused = 30
+EOF
+
 echo "Player properties line is $PPROP_LINE"
 if [ $OSNAME = "mac" ]; then
   sed -i '' "$PPROP_LINE" player.properties
