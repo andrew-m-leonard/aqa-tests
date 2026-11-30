@@ -218,6 +218,8 @@ cp $JENKINS_HOME_DIR/jck_run/arctic/$OSNAME/player.properties .
 echo "TEMP: Adding new edge tolerance setting to player.properties"
 cat >> player.properties <<EOF
 ############### NEW ################
+arctic.common.backend.nativeCaptureTool.linux = gnome-screenshot
+
 arctic.player.backend.sc.pixel.background.enabled = true
 
 arctic.player.backend.sc.pixel.background.tolerance = 2
