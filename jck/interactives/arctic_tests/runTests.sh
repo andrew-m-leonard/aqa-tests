@@ -237,7 +237,7 @@ echo "arctic.player.backend.sc.pixel.background.boundary.right = 20" >> player.p
 
 echo "arctic.player.backend.sc.pixel.edge.gradient = 24" >> player.properties
 
-echo "arctic.player.backend.sc.pixel.edge.radius = 1" >> player.properties
+echo "arctic.player.backend.sc.pixel.edge.radius = 2" >> player.properties
 
 echo "arctic.player.backend.sc.pixel.edge.maxExcused = 0.10" >> player.properties
 
